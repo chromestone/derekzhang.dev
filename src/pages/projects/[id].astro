@@ -1,0 +1,123 @@
+---
+/**
+ * One page per project. The sidebar outline lists the write-up's headings,
+ * with a link back to the home page section the project came from.
+ */
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { categoryTitle } from '../../data/site';
+import { getProjects, type Project } from '../../lib/projects';
+import type { TocItem } from '../../lib/toc';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project) => ({ params: { id: project.id }, props: { project } }));
+}
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const { title, summary, year, categories, tags, links, cover, coverAlt } = project.data;
+const { Content, headings } = await render(project);
+
+const home = categories[0];
+const toc: TocItem[] = [
+  { href: '#top', label: title },
+  ...headings
+    .filter((h) => h.depth <= 3)
+    .map((h) => ({ href: `#${h.slug}`, label: h.text, depth: h.depth })),
+];
+---
+
+<BaseLayout
+  title={title}
+  description={summary}
+  toc={toc}
+  back={{ href: `/#${home}`, label: categoryTitle(home) }}
+>
+  <article>
+    <header id="top">
+      <p class="eyebrow">{year} · {categories.map(categoryTitle).join(' · ')}</p>
+      <h1>{title}</h1>
+      <p class="summary">{summary}</p>
+      {
+        tags.length > 0 && (
+          <ul class="tags" aria-label="Tags">
+            {tags.map((t) => <li>{t}</li>)}
+          </ul>
+        )
+      }
+      {
+        links.length > 0 && (
+          <ul class="links">
+            {links.map((l) => <li><a href={l.href}>{l.label} ↗</a></li>)}
+          </ul>
+        )
+      }
+    </header>
+
+    {cover && <Image class="cover" src={cover} alt={coverAlt ?? ''} widths={[800, 1400]} sizes="(max-width: 900px) 100vw, 42rem" />}
+
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  header {
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  header .eyebrow {
+    margin: 0 0 0.5rem;
+  }
+
+  h1 {
+    margin-bottom: 0.75rem;
+  }
+
+  .summary {
+    font-size: 1.25rem;
+    color: var(--muted);
+  }
+
+  .tags,
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none;
+    padding: 0;
+    margin: 0 0 0.75rem;
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+  }
+
+  .tags li {
+    background: var(--accent-soft);
+    border-radius: 999px;
+    padding: 0.15rem 0.65rem;
+  }
+
+  .links {
+    gap: 0.5rem 1.25rem;
+    font-size: 0.95rem;
+    margin: 1rem 0 0;
+  }
+
+  .cover {
+    display: block;
+    width: 100%;
+    margin-bottom: 2rem;
+  }
+
+  .prose :global(h2) {
+    margin-top: 2.25em;
+  }
+</style>
