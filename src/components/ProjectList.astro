@@ -1,0 +1,177 @@
+---
+/**
+ * A list of project summaries with "More" links to each project page.
+ * Every item is in the HTML (so it works without JavaScript and is fully
+ * indexable); the script then splits the list into pages of `pageSize`.
+ */
+import { projectUrl, type Project } from '../lib/projects';
+
+interface Props {
+  projects: Project[];
+  pageSize: number;
+  /** Accessible name for the list, e.g. the section title. */
+  label: string;
+}
+
+const { projects, pageSize, label } = Astro.props;
+---
+
+{
+  projects.length === 0 ? (
+    <p class="empty muted">Nothing here yet. Check back soon.</p>
+  ) : (
+    <div class="project-list" data-page-size={pageSize}>
+      <ol aria-label={label}>
+        {projects.map((p) => (
+          <li>
+            <p class="eyebrow">
+              {p.data.year}
+              {p.data.tags.length > 0 && ` · ${p.data.tags.slice(0, 3).join(' · ')}`}
+            </p>
+            <h3>
+              <a href={projectUrl(p)}>{p.data.title}</a>
+            </h3>
+            <p class="summary">{p.data.summary}</p>
+            <a class="more" href={projectUrl(p)} aria-label={`More about ${p.data.title}`}>
+              More →
+            </a>
+          </li>
+        ))}
+      </ol>
+      <nav class="pager" aria-label={`${label} pages`} hidden>
+        <button type="button" data-dir="-1">← Newer</button>
+        <span class="status" aria-live="polite" />
+        <button type="button" data-dir="1">Older →</button>
+      </nav>
+    </div>
+  )
+}
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.project-list')) {
+    const size = Number(root.dataset.pageSize) || 5;
+    const items = [...root.querySelectorAll<HTMLLIElement>('ol > li')];
+    const pages = Math.ceil(items.length / size);
+    if (pages <= 1) continue;
+
+    const pager = root.querySelector<HTMLElement>('.pager')!;
+    const status = pager.querySelector<HTMLElement>('.status')!;
+    const [prev, next] = pager.querySelectorAll<HTMLButtonElement>('button');
+    let page = 0;
+
+    const show = (n: number) => {
+      page = Math.min(Math.max(n, 0), pages - 1);
+      items.forEach((li, i) => {
+        li.hidden = Math.floor(i / size) !== page;
+      });
+      status.textContent = `Page ${page + 1} of ${pages}`;
+      prev.disabled = page === 0;
+      next.disabled = page === pages - 1;
+    };
+
+    pager.addEventListener('click', (e) => {
+      const btn = (e.target as Element).closest<HTMLButtonElement>('button[data-dir]');
+      if (!btn) return;
+      show(page + Number(btn.dataset.dir));
+      // Keep the top of the list in view when the new page is shorter.
+      const top = root.getBoundingClientRect().top;
+      if (top < 0) root.scrollIntoView({ block: 'start' });
+    });
+
+    pager.hidden = false;
+    show(0);
+  }
+</script>
+
+<style>
+  ol {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  li {
+    padding: 1.4rem 0;
+    border-top: 1px solid var(--border);
+  }
+
+  li:first-child {
+    border-top: 0;
+    padding-top: 0.25rem;
+  }
+
+  .eyebrow {
+    margin: 0 0 0.3rem;
+  }
+
+  h3 {
+    margin: 0 0 0.35rem;
+  }
+
+  h3 a {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  h3 a:hover {
+    color: var(--accent);
+  }
+
+  .summary {
+    margin: 0 0 0.5rem;
+  }
+
+  .more {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    text-decoration: none;
+  }
+
+  .more:hover {
+    text-decoration: underline;
+  }
+
+  .pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+  }
+
+  .pager[hidden] {
+    display: none;
+  }
+
+  .status {
+    color: var(--muted);
+  }
+
+  button {
+    font: inherit;
+    color: var(--accent);
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.35rem 0.8rem;
+    cursor: pointer;
+  }
+
+  button:hover:not(:disabled) {
+    border-color: var(--accent);
+  }
+
+  button:disabled {
+    color: var(--muted);
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .empty {
+    font-style: italic;
+  }
+</style>

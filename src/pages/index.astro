@@ -1,8 +1,106 @@
 ---
+/**
+ * Home page, laid out like a document: About, Featured, then one section
+ * per category from src/data/site.ts. The sidebar outline mirrors these.
+ */
 import BaseLayout from '../layouts/BaseLayout.astro';
+import FeaturedCard from '../components/FeaturedCard.astro';
+import ProjectList from '../components/ProjectList.astro';
+import { Content as Bio } from '../content/bio.md';
+import { categories, PAGE_SIZE, site } from '../data/site';
+import { featured, getProjects, inCategory } from '../lib/projects';
+import type { TocItem } from '../lib/toc';
+
+const projects = await getProjects();
+const highlights = featured(projects);
+const sections = categories.map((c) => ({ ...c, projects: inCategory(projects, c.id) }));
+
+const toc: TocItem[] = [
+  { href: '#about', label: 'About' },
+  ...(highlights.length > 0 ? [{ href: '#featured', label: 'Featured' }] : []),
+  ...sections.map((s) => ({ href: `#${s.id}`, label: s.title })),
+];
 ---
 
-<BaseLayout toc={[{ href: '#about', label: 'About' }]}>
-  <h1 id="about">Derek Zhang</h1>
-  <p>Coming soon.</p>
+<BaseLayout toc={toc}>
+  <section id="about" class="about">
+    <p class="eyebrow">Software developer</p>
+    <h1>{site.name}</h1>
+    <div class="bio">
+      <Bio />
+    </div>
+    <ul class="links">
+      {site.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+    </ul>
+  </section>
+
+  {
+    highlights.length > 0 && (
+      <section id="featured">
+        <h2>Featured</h2>
+        <div class="featured">
+          {highlights.map((p) => <FeaturedCard project={p} />)}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    sections.map((s) => (
+      <section id={s.id}>
+        <h2>{s.title}</h2>
+        <p class="blurb muted">{s.blurb}</p>
+        <ProjectList projects={s.projects} pageSize={PAGE_SIZE} label={s.title} />
+      </section>
+    ))
+  }
 </BaseLayout>
+
+<style>
+  section + section {
+    margin-top: 4.5rem;
+  }
+
+  .about .eyebrow {
+    margin: 0 0 0.5rem;
+  }
+
+  h1 {
+    margin-bottom: 1.25rem;
+  }
+
+  .bio {
+    font-size: 1.2rem;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0 0;
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+  }
+
+  h2 {
+    margin: 0 0 0.3rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  #featured h2 {
+    margin-bottom: 1.25rem;
+  }
+
+  .blurb {
+    margin: 0.6rem 0 1.5rem;
+    font-size: 1rem;
+  }
+
+  .featured {
+    display: grid;
+    gap: 1rem;
+  }
+</style>

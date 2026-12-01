@@ -1,0 +1,75 @@
+---
+import { Image } from 'astro:assets';
+import { projectUrl, type Project } from '../lib/projects';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const { title, summary, year, tags, cover, coverAlt } = project.data;
+const href = projectUrl(project);
+---
+
+<article class="card">
+  {cover && <Image src={cover} alt={coverAlt ?? ''} widths={[400, 800]} sizes="(max-width: 900px) 100vw, 42rem" />}
+  <div class="body">
+    <p class="eyebrow">{year}{tags.length > 0 && ` · ${tags.slice(0, 3).join(' · ')}`}</p>
+    <h3><a href={href}>{title}</a></h3>
+    <p class="summary">{summary}</p>
+  </div>
+</article>
+
+<style>
+  .card {
+    position: relative;
+    background: var(--bg-sunk);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+
+  .card:hover {
+    border-color: var(--accent);
+  }
+
+  .card :global(img) {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 0;
+  }
+
+  .body {
+    padding: 1.1rem 1.25rem 1.2rem;
+  }
+
+  .eyebrow {
+    margin: 0 0 0.35rem;
+  }
+
+  h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1.3rem;
+  }
+
+  h3 a {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  /* Make the whole card clickable via the title link. */
+  h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .summary {
+    margin: 0;
+    color: var(--muted);
+    font-size: 1rem;
+  }
+</style>
