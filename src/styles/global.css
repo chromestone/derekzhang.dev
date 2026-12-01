@@ -1,0 +1,207 @@
+/*
+ * Global theme: a warm, paper-like "ebook" look.
+ * Serif for reading, a quiet sans for navigation/metadata, one clay accent.
+ * All colors are CSS custom properties; dark mode follows the OS setting.
+ * Contrast of every text/background pair is >= WCAG AA (4.5:1).
+ */
+
+:root {
+  --font-serif: 'Source Serif 4 Variable', 'Iowan Old Style', Georgia, serif;
+  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace;
+
+  --bg: #faf9f5;          /* page (ivory) */
+  --bg-sunk: #f0eee6;     /* sidebar, code, cards */
+  --text: #1f1e1c;
+  --muted: #5e5d59;
+  --border: #e3dfd3;
+  --accent: #a3472a;      /* links / active states (clay) */
+  --accent-soft: #e9d3c6; /* tag & highlight fills */
+
+  --measure: 42rem;       /* reading column width */
+  --sidebar-w: 17rem;
+  --radius: 6px;
+
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1f1e1d;
+    --bg-sunk: #262624;
+    --text: #ece9e1;
+    --muted: #a6a39b;
+    --border: #3a3936;
+    --accent: #e08a68;
+    --accent-soft: #4a3229;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  /* Keep anchored headings clear of the mobile top bar. */
+  scroll-padding-top: 4.5rem;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: 1.125rem;
+  line-height: 1.65;
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  margin: 2em 0 0.6em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: 2.6rem;
+  margin-top: 0;
+}
+
+h2 {
+  font-size: 1.75rem;
+}
+
+h3 {
+  font-size: 1.3rem;
+}
+
+p,
+ul,
+ol {
+  margin: 0 0 1.1em;
+}
+
+a {
+  color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+img,
+video,
+iframe {
+  max-width: 100%;
+  border-radius: var(--radius);
+}
+
+img,
+video {
+  height: auto;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 3rem 0;
+}
+
+code,
+pre {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+}
+
+:not(pre) > code {
+  background: var(--bg-sunk);
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+}
+
+pre {
+  background: var(--bg-sunk);
+  padding: 1rem;
+  border-radius: var(--radius);
+  overflow-x: auto;
+  line-height: 1.5;
+}
+
+blockquote {
+  margin: 0 0 1.1em;
+  padding-left: 1rem;
+  border-left: 3px solid var(--accent-soft);
+  color: var(--muted);
+}
+
+/* Small-caps style label used for section kickers and metadata. */
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* Responsive 16:9 wrapper for embedded video. */
+.video {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  margin: 0 0 1.1em;
+}
+
+.video iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Visible TODO marker for unfinished content (see TODO.md). */
+.todo {
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  background: var(--accent-soft);
+  border-radius: 4px;
+  padding: 0.1em 0.4em;
+}
